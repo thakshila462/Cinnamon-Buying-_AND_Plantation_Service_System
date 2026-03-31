@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CinnamonSys - Home</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+
+        /* 🔥 BACKGROUND IMAGE + OVERLAY */
+        body{
+            margin:0;
+            font-family:'Segoe UI',sans-serif;
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+
+            background:
+                    linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),  /* dark transparent overlay */
+                    url("images/img1.jpg") no-repeat center center;
+
+            background-size: cover;
+        }
+
+        /* MAIN CONTAINER */
+        .main-container{
+            width:90%;
+            max-width:1100px;
+            min-height:600px;
+            background:rgba(255,255,255,0.1);
+            backdrop-filter:blur(15px);
+            border-radius:20px;
+            box-shadow:0 25px 50px rgba(0,0,0,0.25);
+            overflow:hidden;
+            color:#fff;
+            display:flex;
+            flex-direction:column;
+        }
+
+        /* NAVBAR */
+        .navbar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:20px 40px;
+        }
+
+        .logo{
+            font-size:24px;
+            font-weight:bold;
+            letter-spacing:1px;
+        }
+
+        .nav-links{
+            display:flex;
+            align-items:center;
+            flex-wrap:wrap;
+        }
+
+        /* NAV LINKS */
+        .nav-links a{
+            margin:0 12px;
+            text-decoration:none;
+            color:white;
+            font-weight:500;
+            position:relative;
+            padding-bottom:5px;
+        }
+
+        /* 🔥 UNDERLINE ANIMATION */
+        .nav-links a::after{
+            content:"";
+            position:absolute;
+            width:0%;
+            height:2px;
+            background:#ffffff;
+            left:0;
+            bottom:0;
+            transition:0.3s;
+        }
+
+        .nav-links a:hover::after{
+            width:100%;
+        }
+
+        /* BUTTONS */
+        .btn{
+            padding:10px 22px;
+            border:none;
+            border-radius:25px;
+            cursor:pointer;
+            font-weight:bold;
+            margin-left:10px;
+            position:relative;
+            overflow:hidden;
+        }
+
+        .login{
+            background:white;
+            color:#198754;
+        }
+
+        .register{
+            background:transparent;
+            border:2px solid white;
+            color:white;
+        }
+
+        /* 🔥 BUTTON ANIMATION */
+        .btn::after{
+            content:"";
+            position:absolute;
+            left:50%;
+            bottom:0;
+            width:0%;
+            height:3px;
+            background:#fff;
+            transition:0.3s;
+            transform:translateX(-50%);
+        }
+
+        .btn:hover::after{
+            width:80%;
+        }
+
+        .login:hover{
+            background:#e6fff3;
+        }
+
+        .register:hover{
+            background:white;
+            color:#198754;
+        }
+
+        /* HERO */
+        .hero{
+            display:flex;
+            flex:1;
+            padding:60px;
+            align-items:center;
+        }
+
+        .hero-left{
+            flex:1;
+        }
+
+        .hero-left h1{
+            font-size:50px;
+            margin-bottom:10px;
+        }
+
+        .hero-left h3{
+            font-weight:400;
+            margin-bottom:20px;
+        }
+
+        .hero-left p{
+            opacity:0.9;
+            margin-bottom:25px;
+        }
+
+        .hero-right{
+            flex:1;
+            display:flex;
+            justify-content:center;
+        }
+
+        .hero-right img{
+            width:320px;
+            border-radius:20px;
+            box-shadow:0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        /* TABLET */
+        @media(max-width:992px){
+
+            .navbar{
+                flex-direction:column;
+                gap:10px;
+            }
+
+            .nav-links{
+                justify-content:center;
+            }
+
+            .hero{
+                flex-direction:column;
+                text-align:center;
+                padding:40px 20px;
+            }
+
+            .hero-left h1{
+                font-size:40px;
+            }
+
+            .hero-right img{
+                margin-top:20px;
+                width:260px;
+            }
+        }
+
+        /* MOBILE */
+        @media(max-width:576px){
+
+            .hero-left h1{
+                font-size:32px;
+            }
+
+            .hero-left h3{
+                font-size:18px;
+            }
+
+            .btn{
+                padding:8px 16px;
+                font-size:14px;
+            }
+
+            .main-container{
+                border-radius:10px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="main-container">
+
+    <!-- NAV -->
+    <div class="navbar">
+        <div class="logo">🌿 CinnamonSystem</div>
+
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="pages/service.html">Services</a>
+            <a href="pages/about.html">About</a>
+            <a href="pages/contact.html">Contact</a>
+
+            <a href="pages/chatbot.html">Chatbot</a>
+
+            <button class="btn login" onclick="goLogin()">Sign In</button>
+            <button class="btn register" onclick="goSignup()">Register</button>
+        </div>
+    </div>
+
+    <!-- HERO -->
+    <div class="hero">
+
+        <div class="hero-left">
+            <h1>Welcome!</h1>
+            <h3>Cinnamon Buying & Plantation System</h3>
+            <p>Manage cinnamon plantation services and buying easily with a smart system.</p>
+
+            <button class="btn login" onclick="goLogin()">Sign In</button>
+            <button class="btn register" onclick="goSignup()">Register</button>
+        </div>
+
+        <div class="hero-right">
+            <img src="images/apiHome.jpeg" alt="cinnamon">
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function goLogin(){
+        window.location.href="pages/login.html";
+    }
+
+    function goSignup(){
+        window.location.href="pages/signup.html";
+    }
+</script>
+
+</body>
+</html>

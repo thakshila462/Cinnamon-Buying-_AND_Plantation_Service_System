@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cinnamon Requests</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body{background:#f4f7f9;font-family:sans-serif}
+    .card{border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+    .badge{font-size:.8em}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  </style>
+</head>
+<body class="container py-4">
+
+<div class="top">
+  <div>
+    <h3>🌿 Cinnamon Requests</h3>
+    <small class="text-muted">Manage all requests</small>
+  </div>
+  <div>
+    <button class="btn btn-sm btn-secondary" onclick="location.href='admindashboard.html'">← Back</button>
+    <button class="btn btn-sm btn-primary" onclick="load()">Refresh</button>
+  </div>
+</div>
+
+<div id="list"></div>
+<p id="empty" class="text-muted d-none">No data found</p>
+
+<!-- Modal -->
+<div class="modal fade" id="m">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5>Details</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="d"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  const API="http://localhost:8080/api/v1/cinnamon";
+
+  // LOAD DATA
+  async function load(){
+    const box=document.getElementById("list");
+    box.innerHTML="Loading...";
+    try{
+      const res=await fetch(API+"/all");
+      const data=await res.json();
+
+      if(!data.length){
+        box.innerHTML="";
+        document.getElementById("empty").classList.remove("d-none");
+        return;
+      }
+
+      box.innerHTML=data.map(r=>`
+    <div class="card p-3 mb-3">
+      <div class="d-flex justify-content-between">
+        <div>
+          <b>#${r.id}</b> | User: ${r.userId}<br>
+          <small class="text-muted">
+            ${r.cinnamon?.cinnamonType || "—"} | ${r.quantity}kg | Rs ${r.pricePerUnit}
+          </small><br>
+          <span class="badge ${statusColor(r.status)}">${r.status}</span>
+        </div>
+        <div>
+          <button class="btn btn-sm btn-outline-primary" onclick="view(${r.id})">View</button>
+          ${r.status!=="COMPLETED"?
+              `<button class="btn btn-sm btn-success" onclick="complete(${r.id})">Done</button>`
+              :`<span class="text-success small">✔</span>`}
+        </div>
+      </div>
+    </div>`).join("");
+
+    }catch(e){
+      console.error(e);
+      box.innerHTML="<div class='alert alert-danger'>Server error</div>";
+    }
+  }
+
+  // STATUS COLOR
+  function statusColor(s){
+    if(!s)return"bg-secondary";
+    s=s.toUpperCase();
+    if(s==="COMPLETED")return"bg-success";
+    if(s==="PENDING")return"bg-warning text-dark";
+    return"bg-info";
+  }
+
+  // VIEW DETAILS
+  async function view(id){
+    const res=await fetch(API+"/all");
+    const data=await res.json();
+    const r=data.find(x=>x.id===id);
+
+    const modal=new bootstrap.Modal(document.getElementById("m"));
+    modal.show();
+
+    document.getElementById("d").innerHTML=`
+    <p><b>ID:</b> ${r.id}</p>
+    <p><b>User:</b> ${r.userId}</p>
+    <p><b>Type:</b> ${r.cinnamon?.cinnamonType || ""}</p>
+    <p><b>Qty:</b> ${r.quantity} kg</p>
+    <p><b>Price:</b> Rs ${r.pricePerUnit}</p>
+    <p><b>Total:</b> Rs ${r.totalPrice}</p>
+    <p><b>Status:</b> ${r.status}</p>
+    <p><b>Note:</b> ${r.note || "-"}</p>
+  `;
+  }
+
+  // COMPLETE
+  async function complete(id){
+    if(!confirm("Mark as completed?"))return;
+    try{
+      await fetch(API+"/update-status/"+id+"?status=COMPLETED",{method:"PUT"});
+      load();
+    }catch(e){
+      alert("Error updating");
+    }
+  }
+
+  // INIT
+  load();
+</script>
+
+</body>
+</html>

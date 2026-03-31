@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - CinnamonSys</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* Full-page background image */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: url('../images/img3.jpg') no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+            color: #023559;
+        }
+
+        /* White overlay for readability */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.85);
+            z-index: -1;
+        }
+
+        /* Navbar */
+        .navbar {
+            transition: background-color 0.4s ease;
+            padding: 0.8rem 1rem;
+        }
+        .navbar.scrolled {
+            background-color: rgba(0, 0, 0, 0.8) !important;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            color: #198754;
+            font-size: 1.5rem;
+        }
+        .navbar .nav-link {
+            margin-left: 15px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .navbar .nav-link:hover, .navbar .nav-link.active {
+            color: #198754;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: url('../images/img.jpg') no-repeat center/cover;
+            height: 60vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            position: relative;
+            border-radius: 10px;
+            margin-top: 80px; /* avoid navbar overlap */
+        }
+        .hero-overlay {
+            position: absolute;
+            top:0; left:0;
+            width:100%;
+            height:100%;
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Section Titles */
+        h1{
+            color: white;
+        }
+         h2 {
+            color: #1e1216;
+        }
+        h2.section-title {
+            margin-bottom: 3rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* Cards */
+        .card img {
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .card:hover img {
+            transform: scale(1.05);
+        }
+        .card {
+            border-radius: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Footer */
+        footer {
+            background: #0a0a0a;
+            color: #fff;
+            padding: 50px 20px 20px;
+            font-size: 0.95rem;
+        }
+        footer a {
+            color: #bbb;
+            text-decoration: none;
+        }
+        footer a:hover {
+            color: #198754;
+        }
+        .footer-bottom {
+            text-align:center;
+            margin-top:30px;
+            font-size:0.85rem;
+            border-top:1px solid #333;
+            padding-top:15px;
+        }
+
+        /* Responsive padding */
+        section {
+            padding-top: 60px;
+            padding-bottom: 60px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="#">🌿 CinnamonSys</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link active" href="about.html">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="service.html">Services</a></li>
+                <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+                <li class="nav-item"><a class="nav-link" href="chatbot.html">Chatbot</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1>About CinnamonSys</h1>
+        <p class="lead">Cinnamon Buying & Plantation System</p>
+    </div>
+</section>
+
+<!-- About Content -->
+<section>
+    <div class="container">
+        <h2 class="section-title">Our Mission</h2>
+        <p class="lead text-muted text-center">
+            CinnamonSys aims to streamline cinnamon plantation services, product purchasing, and online payments for visitors, users, and administrators. Our platform ensures transparency, accuracy, and ease of use.
+        </p>
+    </div>
+</section>
+
+<!-- Features Cards -->
+<section class="bg-light">
+    <div class="container">
+        <h2 class="section-title">Key Features</h2>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            <div class="col">
+                <div class="card shadow-sm">
+                    <img src="../images/cinnamon2.jpeg" class="card-img-top" alt="Plantation">
+                    <div class="card-body">
+                        <h5 class="card-title">Plantation Cost Estimation</h5>
+                        <p class="card-text">Estimate plantation costs without login, including land, plant size, labor, and delivery options.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card shadow-sm">
+                    <img src="../images/img2.jpg" class="card-img-top" alt="Service Request">
+                    <div class="card-body">
+                        <h5 class="card-title">Service Requests</h5>
+                        <p class="card-text">Registered users can submit requests, track progress, and receive unique Service IDs for convenience.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card shadow-sm">
+                    <img src="../images/img3.jpg" class="card-img-top" alt="Product Purchase">
+                    <div class="card-body">
+                        <h5 class="card-title">Cinnamon Products</h5>
+                        <p class="card-text">Select cinnamon products, calculate delivery cost, and make secure online payments easily.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card shadow-sm">
+                    <img src="../images/img5.jpg" class="card-img-top" alt="Admin Control">
+                    <div class="card-body">
+                        <h5 class="card-title">Administrative Control</h5>
+                        <p class="card-text">Admins can manage prices, approve services, and monitor operations efficiently.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5>CinnamonSys</h5>
+                <p>Cinnamon Buying & Plantation Service System</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Navigation</h5>
+                <p><a href="index.html">Home</a></p>
+                <p><a href="about.html">About</a></p>
+                <p><a href="service.html">Services</a></p>
+                <p><a href="contact.html">Contact</a></p>
+            </div>
+            <div class="col-md-4">
+                <h5>Subscribe</h5>
+                <form>
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control" placeholder="Enter your email">
+                        <button class="btn btn-success" type="submit">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2025 CinnamonSys. All Rights Reserved | Thakshila
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    window.addEventListener("scroll", function() {
+        let nav = document.querySelector(".navbar");
+        nav.classList.toggle("scrolled", window.scrollY > 50);
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Cinnamon Requests</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body{
+            background:linear-gradient(135deg,#0f172a,#1e293b);
+            color:#fff;
+            font-family:'Poppins',sans-serif;
+        }
+
+        .header{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:20px;
+        }
+
+        .card{
+            border-radius:18px;
+            background:rgba(255,255,255,0.05);
+            backdrop-filter:blur(10px);
+            border:1px solid rgba(255,255,255,0.1);
+            color:#fff;
+            transition:.3s;
+        }
+
+        .card:hover{
+            transform:translateY(-5px);
+            box-shadow:0 10px 30px rgba(0,0,0,0.6);
+        }
+
+        .highlight{
+            border:2px solid #22c55e !important;
+            box-shadow:0 0 20px rgba(34,197,94,0.6);
+        }
+
+        .badge{font-size:0.8em}
+
+        .search-box{
+            max-width:350px;
+            border-radius:12px;
+            border:none;
+            padding:8px 12px;
+        }
+
+        .btn{
+            border-radius:12px;
+        }
+    </style>
+</head>
+
+<body class="container py-4">
+
+<!-- HEADER -->
+<div class="header">
+    <h2>🌿 My Cinnamon Requests</h2>
+    <button class="btn btn-outline-light btn-sm" onclick="goBack()">← Back</button>
+</div>
+
+<!-- SEARCH + REFRESH -->
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <button class="btn btn-primary btn-sm" onclick="loadMyRequests()">🔄 Refresh</button>
+
+    <input type="text" id="searchInput"
+           class="form-control form-control-sm search-box"
+           placeholder="🔍 Search ID / Type / Status"
+           oninput="filterRequests()">
+</div>
+
+<!-- LIST -->
+<div id="list" class="row g-3"></div>
+<p id="empty" class="text-center text-muted d-none">No requests found.</p>
+
+<script>
+    const API = "http://localhost:8080/api/v1/cinnamon";
+
+    let allRequests = [];
+
+    // ✅ GET REQUEST ID FROM URL
+    function getRequestIdFromURL(){
+        const params = new URLSearchParams(window.location.search);
+        return params.get("requestId");
+    }
+
+    // 🔹 LOAD REQUESTS
+    async function loadMyRequests(){
+        const userId = localStorage.getItem("userId");
+
+        if(!userId){
+            alert("Please login first!");
+            window.location.href="login.html";
+            return;
+        }
+
+        const host = document.getElementById("list");
+        host.innerHTML = "<p class='text-center'>Loading...</p>";
+
+        try{
+            const res = await fetch(API + "/by-user/" + userId);
+
+            if(!res.ok) throw new Error();
+
+            const data = await res.json();
+            allRequests = data;
+
+            const requestId = getRequestIdFromURL();
+
+            if(requestId){
+                const filtered = data.filter(r => String(r.id) === requestId);
+                renderList(filtered);
+            }else{
+                renderList(data);
+            }
+
+        }catch(e){
+            console.error(e);
+            host.innerHTML = "<p class='text-danger text-center'>❌ Server error</p>";
+        }
+    }
+
+    // 🔹 RENDER
+    function renderList(data){
+        const host = document.getElementById("list");
+        const requestId = getRequestIdFromURL();
+
+        if(!data.length){
+            host.innerHTML = "";
+            document.getElementById("empty").classList.remove("d-none");
+            return;
+        }
+
+        document.getElementById("empty").classList.add("d-none");
+
+        host.innerHTML = data.map(r => `
+    <div class="col-md-6 col-lg-4">
+        <div class="card p-3 ${r.id == requestId ? 'highlight' : ''}">
+
+            <div class="d-flex justify-content-between align-items-center">
+                <h5>Request #${r.id}</h5>
+                <span class="badge ${getBadge(r.status)}">${r.status}</span>
+            </div>
+
+            <hr>
+
+            <p class="mb-1"><b>🌿 Type:</b> ${r.cinnamon?.cinnamonType || "-"}</p>
+            <p class="mb-1"><b>📦 Qty:</b> ${r.quantity} kg</p>
+            <p class="mb-1"><b>💰 Price:</b> Rs ${formatMoney(r.pricePerUnit)}</p>
+            <p class="mb-1"><b>🧾 Total:</b> Rs ${formatMoney(r.totalPrice)}</p>
+            <p class="mb-0"><b>📝 Note:</b> ${r.note || "-"}</p>
+
+        </div>
+    </div>
+    `).join("");
+    }
+
+    // 🔍 SEARCH
+    function filterRequests(){
+        const text = document.getElementById("searchInput").value.toLowerCase();
+
+        const filtered = allRequests.filter(r =>
+            String(r.id).includes(text) ||
+            (r.status || "").toLowerCase().includes(text) ||
+            (r.cinnamon?.cinnamonType || "").toLowerCase().includes(text)
+        );
+
+        renderList(filtered);
+    }
+
+    // 🎨 STATUS COLORS
+    function getBadge(status){
+        if(!status) return "bg-secondary";
+
+        status = status.toUpperCase();
+
+        if(status === "COMPLETED") return "bg-success";
+        if(status === "PENDING") return "bg-warning text-dark";
+        if(status === "REJECTED") return "bg-danger";
+
+        return "bg-info";
+    }
+
+    // 💰 MONEY FORMAT
+    function formatMoney(val){
+        return Number(val || 0).toFixed(2);
+    }
+
+    // 🔙 BACK
+    function goBack(){
+        window.history.back();
+    }
+
+    // AUTO LOAD
+    window.onload = loadMyRequests;
+</script>
+
+</body>
+</html>

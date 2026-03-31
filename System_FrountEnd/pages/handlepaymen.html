@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Service Selection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- BOOTSTRAP & ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin:0;
+            font-family:'Poppins',sans-serif;
+            background:linear-gradient(135deg,#0f172a,#1e3a8a);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            height:100vh;
+            flex-direction:column;
+            gap:20px;
+        }
+
+        h1 {
+            color:#38bdf8;
+            font-weight:700;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .btn-service {
+            padding:18px 30px;
+            font-size:20px;
+            font-weight:600;
+            border-radius:20px;
+            border:none;
+            color:white;
+            cursor:pointer;
+            transition:all 0.3s ease;
+            width:220px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        }
+
+        .btn-plantation {
+            background:linear-gradient(135deg,#22c55e,#16a34a);
+        }
+
+        .btn-plantation:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+        }
+
+        .btn-cinnamon {
+            background:linear-gradient(135deg,#facc15,#f59e0b);
+        }
+
+        .btn-cinnamon:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+        }
+
+        .btn-back {
+            background:linear-gradient(135deg,#64748b,#475569);
+        }
+
+        .btn-back:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+<h1>Select a Service</h1>
+
+<button class="btn-service btn-plantation" onclick="window.location.href='displayplantation.html'">
+    <i class="bi bi-tree-fill"></i> Plantation
+</button>
+
+<button class="btn-service btn-cinnamon" onclick="window.location.href='cinnamon.html'">
+    <i class="bi bi-basket3-fill"></i> Cinnamon
+</button>
+
+<button class="btn-service btn-back" onclick="window.history.back()">
+    <i class="bi bi-arrow-left-circle-fill"></i> Back
+</button>
+
+</body>
+</html>

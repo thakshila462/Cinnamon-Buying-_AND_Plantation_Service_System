@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services - CinnamonSys</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* GLOBAL */
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: url('https://images.unsplash.com/photo-1608571429456-2c8d4f72e8d2?crop=entropy&cs=tinysrgb&fit=max&w=1600') no-repeat center center fixed;
+      background-size: cover;
+      position: relative;
+      color: #023559;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      width:100%;
+      height:100%;
+      background: rgba(255,255,255,0.85);
+      z-index:-1;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      transition: background-color 0.4s ease;
+    }
+    .navbar.scrolled {
+      background-color: rgba(0,0,0,0.8) !important;
+    }
+
+    .nav-link{
+      position: relative;
+    }
+
+    /* 🔥 NAV LINK ANIMATION */
+    .nav-link::after{
+      content:"";
+      position:absolute;
+      width:0%;
+      height:2px;
+      background:#198754;
+      left:0;
+      bottom:0;
+      transition:0.3s;
+    }
+
+    .nav-link:hover::after{
+      width:100%;
+    }
+
+    /* HERO */
+    .hero-section {
+      background: url('../images/img1.jpg') no-repeat center/cover;
+      height: 60vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      color:white;
+      position:relative;
+      border-radius:10px;
+      margin-top:80px;
+    }
+
+    .hero-overlay {
+      position:absolute;
+      width:100%;
+      height:100%;
+      background: rgba(0,0,0,0.5);
+      border-radius:10px;
+    }
+
+    .hero-content {
+      position:relative;
+      z-index:2;
+    }
+
+    /* 🔥 HERO ANIMATION */
+    .hero-content h1{
+      animation: fadeDown 1s ease;
+    }
+
+    .hero-content p{
+      animation: fadeUp 1.2s ease;
+    }
+
+    /* CARDS */
+    .card img {
+      height:200px;
+      object-fit:cover;
+      transition:0.5s;
+    }
+
+    .card{
+      border-radius:10px;
+      transition:0.4s;
+      opacity:0;
+      transform:translateY(40px);
+    }
+
+    .card.show{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    .card:hover{
+      transform:translateY(-10px) scale(1.02);
+      box-shadow:0 15px 30px rgba(0,0,0,0.25);
+    }
+
+    .card:hover img{
+      transform:scale(1.08);
+    }
+
+    /* FOOTER */
+    footer{
+      background:#0a0a0a;
+      color:white;
+      padding:50px 20px 20px;
+    }
+
+    footer a{
+      color:#bbb;
+      text-decoration:none;
+      transition:0.3s;
+    }
+
+    footer a:hover{
+      color:#198754;
+    }
+
+    /* 🔥 BUTTON HOVER */
+    .btn{
+      transition:0.3s;
+    }
+
+    .btn:hover{
+      transform:scale(1.05);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeDown{
+      from{opacity:0; transform:translateY(-30px);}
+      to{opacity:1; transform:translateY(0);}
+    }
+
+    @keyframes fadeUp{
+      from{opacity:0; transform:translateY(30px);}
+      to{opacity:1; transform:translateY(0);}
+    }
+
+    section{
+      padding-top:60px;
+      padding-bottom:60px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold text-success">🌿 CinnamonSys</a>
+
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+        <li class="nav-item"><a class="nav-link active" href="service.html">Services</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+        <li class="nav-item"><a class="nav-link" href="chatbot.html">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1>Our Services</h1>
+    <p class="lead">Cinnamon Buying & Plantation Solutions</p>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="container">
+  <h2 class="text-center mb-5">What We Offer</h2>
+
+  <div class="row g-4">
+
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <img src="../images/cinnamon2.jpeg" class="card-img-top">
+        <div class="card-body">
+          <h5>Plantation Cost Estimation</h5>
+          <p>Calculate land, plant size, labor, and delivery cost easily.</p>
+          <!-- BUTTON ADDED -->
+          <button class="btn btn-success w-100 mt-3" onclick="goToPlantation()">Go to Estimation</button>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <img src="../images/img4.jpg" class="card-img-top">
+        <div class="card-body">
+          <h5>Cinnamon Products</h5>
+          <p>Buy products and calculate delivery cost.</p>
+          <!-- BUTTON ADDED -->
+          <button class="btn btn-success w-100 mt-3" onclick="goToProducts()">Go to Products</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  function goToPlantation(){
+    window.location.href = "displayplantation.html"; // Replace with actual page
+  }
+
+  function goToProducts(){
+    window.location.href = "cinnomenRequestHandle.html"; // Replace with actual page
+  }
+</script>
+
+<!-- FOOTER -->
+<footer class="mt-5">
+  <div class="container text-center">
+    <p>© 2025 CinnamonSys | Thakshila</p>
+  </div>
+</footer>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+  /* NAVBAR SCROLL */
+  window.addEventListener("scroll", function() {
+    let nav = document.querySelector(".navbar");
+    nav.classList.toggle("scrolled", window.scrollY > 50);
+  });
+
+  /* 🔥 CARD SCROLL ANIMATION */
+  const cards = document.querySelectorAll(".card");
+
+  window.addEventListener("scroll", () => {
+
+    let trigger = window.innerHeight * 0.85;
+
+    cards.forEach(card => {
+      let top = card.getBoundingClientRect().top;
+
+      if(top < trigger){
+        card.classList.add("show");
+      }
+    });
+
+  });
+
+</script>
+
+</body>
+</html>

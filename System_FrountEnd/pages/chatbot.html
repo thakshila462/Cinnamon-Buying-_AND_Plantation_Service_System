@@ -1,0 +1,113 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinnamon AI Chatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body{background:#0f172a;color:#fff;font-family:'Segoe UI';margin:0;padding:0;}
+        #chatbotToggle{position:fixed;bottom:20px;right:20px;width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;border:none;font-size:28px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.4);z-index:999;}
+        #chatbotBox{position:fixed;bottom:100px;right:20px;width:380px;max-width:90%;height:520px;background:#1e293b;border-radius:20px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.6);z-index:998;}
+        #chatHeader{background:linear-gradient(135deg,#1d4ed8,#0284c7);padding:15px;display:flex;gap:10px;align-items:center;color:#fff;font-weight:600;}
+        .bot-avatar{width:45px;height:45px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;}
+        #chatMessages{flex:1;padding:12px;display:flex;flex-direction:column;overflow-y:auto;gap:8px;}
+        .msg{display:flex;max-width:80%;word-wrap:break-word;}
+        .msg.user{justify-content:flex-end;}
+        .msg.bot{justify-content:flex-start;}
+        .bubble{padding:10px 16px;border-radius:20px;font-size:14px;line-height:1.4;white-space:pre-line;}
+        .user .bubble{background:#2563eb;color:#fff;border-bottom-right-radius:4px;}
+        .bot .bubble{background:#334155;color:#fff;border-bottom-left-radius:4px;}
+        #chatInputBox{display:flex;border-top:1px solid #334155;background:#1e293b;}
+        #chatInput{flex:1;border:none;padding:12px 15px;background:#1e293b;color:#fff;outline:none;font-size:14px;}
+        #chatInputBox button{background:#22c55e;border:none;color:#fff;padding:0 20px;cursor:pointer;font-size:18px;transition:background 0.2s;}
+        #chatInputBox button:hover{background:#16a34a;}
+        .suggestions{padding:8px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid #334155;background:#1e293b;}
+        .suggestions button{background:#334155;color:#fff;border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer;transition:background 0.2s;}
+        .suggestions button:hover{background:#475569;}
+        @media (max-width:500px){#chatbotBox{width:90%;height:450px;bottom:80px;right:5%;}#chatInputBox button{padding:0 15px;font-size:16px;}}
+    </style>
+</head>
+<body>
+
+<button id="chatbotToggle">💬</button>
+<div id="chatbotBox" class="d-flex flex-column">
+    <div id="chatHeader">
+        <div class="bot-avatar">🤖</div>
+        <div>Smart Assistant<br><span style="font-size:12px;color:#d1d5db">🟢 Online</span></div>
+    </div>
+    <div id="chatMessages"></div>
+
+    <div class="suggestions">
+        <button onclick="quickMsg('Hello')">👋 Hello</button>
+        <button onclick="quickMsg('How to order?')">📝 How to order?</button>
+        <button onclick="quickMsg('Price')">💰 Price</button>
+        <button onclick="quickMsg('Delivery')">🚚 Delivery</button>
+        <button onclick="quickMsg('Total')">🧾 Total</button>
+        <button onclick="quickMsg('Status')">📦 Status</button>
+        <button onclick="quickMsg('Land')">🌱 Land</button>
+        <button onclick="quickMsg('Service Type')">🛠 Service Type</button>
+        <button onclick="quickMsg('Location')">📍 My Location</button>
+        <button onclick="quickMsg('Payment')">💳 Payment</button>
+        <button onclick="quickMsg('Note')">📝 Note</button>
+    </div>
+
+    <div id="chatInputBox">
+        <input id="chatInput" placeholder="Type your message...">
+        <button onclick="sendMessage()">➤</button>
+    </div>
+</div>
+
+<script>
+    const chatBox = document.getElementById("chatbotBox");
+    const chatMessages = document.getElementById("chatMessages");
+    const input = document.getElementById("chatInput");
+
+    document.getElementById("chatbotToggle").onclick = () => {
+        chatBox.style.display = chatBox.style.display === "flex" ? "none" : "flex";
+    };
+
+    function addMessage(text,type){
+        const msg = document.createElement("div");
+        msg.className = "msg "+type;
+        const bubble = document.createElement("div");
+        bubble.className="bubble";
+        bubble.innerText=text;
+        msg.appendChild(bubble);
+        chatMessages.appendChild(msg);
+        chatMessages.scrollTop=chatMessages.scrollHeight;
+    }
+
+    async function smartReply(msg){
+        const userId = localStorage.getItem("userId")||1;
+        try{
+            const res = await fetch("http://localhost:8080/api/v1/chatbot",{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({userId,message:msg})
+            });
+            const data = await res.json();
+            return data.reply||"I couldn't understand that.";
+        }catch(e){
+            console.error(e);
+            return "Server not responding 😓";
+        }
+    }
+
+    async function sendMessage(){
+        const msgText=input.value.trim();
+        if(!msgText) return;
+        addMessage(msgText,"user");
+        input.value="";
+        addMessage("Typing...","bot");
+        const reply=await smartReply(msgText);
+        chatMessages.lastChild.remove();
+        addMessage(reply,"bot");
+    }
+
+    function quickMsg(text){input.value=text;sendMessage();}
+    input.addEventListener("keypress",function(e){if(e.key==="Enter")sendMessage();});
+</script>
+</body>
+</html>

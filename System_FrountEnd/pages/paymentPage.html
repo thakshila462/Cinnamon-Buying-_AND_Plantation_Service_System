@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Secure Payment Gateway</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7f9;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .pay-box {
+            max-width: 600px;
+            margin: auto;
+        }
+
+        .amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .method {
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .method:hover {
+            border-color: #198754;
+        }
+
+        .method.selected {
+            border-color: #198754;
+            background: #eaf6ea;
+        }
+
+        .hidden { display: none; }
+        .secret-code {
+            color: #2056c9;
+            font-weight: bold;
+        }
+
+        .payment-details {
+            margin-top: 10px;
+        }
+
+        .payment-details input[type="file"] {
+            max-width: 100%;
+        }
+
+        .method-desc {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-4 pay-box">
+
+    <h2 class="mb-4 text-center">💳 Secure Payment Gateway</h2>
+
+    <button class="btn btn-secondary mb-3" onclick="goBack()">← Back</button>
+
+    <!-- ORDER SUMMARY -->
+    <div class="card p-4 mb-3" id="orderBox"></div>
+
+    <!-- PAYMENT METHODS -->
+    <div class="card p-4 mb-3">
+        <h5 class="mb-3">Select Payment Method</h5>
+        <p class="text-muted small mb-2">Choose one option. Bank transfer requires a proof upload (image or ZIP).</p>
+        <div class="method" data-method="card" onclick="selectMethod(this, 'card')">
+            💳 Card Payment
+            <div class="method-desc">Pay with debit / credit card details below</div>
+        </div>
+        <div class="method" data-method="mobile" onclick="selectMethod(this, 'mobile')">
+            📱 Mobile Payment (QR / App)
+            <div class="method-desc">Scan QR — confirm in your banking app</div>
+        </div>
+        <div class="method" data-method="bank" onclick="selectMethod(this, 'bank')">
+            🏦 Bank Transfer
+            <div class="method-desc">Transfer to our account and upload proof (PNG, JPG, or ZIP)</div>
+        </div>
+
+        <!-- Dynamic Payment Details -->
+        <div class="payment-details" id="paymentDetails"></div>
+    </div>
+
+    <!-- TOTAL AMOUNT -->
+    <div class="card p-4 mb-3 text-center">
+        <p>Total Payable</p>
+        <div class="amount" id="total">Rs 0</div>
+    </div>
+
+    <!-- PAY BUTTON -->
+    <button class="btn btn-success w-100" onclick="pay()">🔐 Pay Securely</button>
+
+    <p id="msg" class="text-center mt-3 text-success hidden">
+        Processing payment...
+    </p>
+</div>
+
+<script>
+    // ===== LOAD CURRENT ORDER =====
+    const order = JSON.parse(localStorage.getItem("currentOrder"));
+    if (!order) {
+        alert("No order found!");
+        window.location.href = "plantationdetails.html";
+    }
+
+    // ===== SECRET CODE =====
+    if (!order.secretCode) {
+        order.secretCode = "SC-" + Math.floor(Math.random() * 1000000);
+        localStorage.setItem("currentOrder", JSON.stringify(order));
+    }
+
+    const SKIP_ORDER_KEYS = new Set([
+        'totalCost', 'userLat', 'userLng', 'bankProofPreview'
+    ]);
+
+    // ===== DISPLAY ORDER DYNAMICALLY =====
+    let orderHTML = `<h5>🧾 Order Summary</h5>`;
+    for (const key in order) {
+        if(order[key] !== null && order[key] !== undefined && !SKIP_ORDER_KEYS.has(key)){
+            let displayKey = key.charAt(0).toUpperCase() + key.slice(1);
+            let value = order[key];
+            if(key === 'secretCode') value = `<span class="secret-code">${value}</span>`;
+            if(key === 'bankProofFileName') value = `${value} <span class="text-muted">(${formatBytes(order.bankProofFileSize)})</span>`;
+            orderHTML += `<p><b>${displayKey}:</b> ${value}</p>`;
+        }
+    }
+    function formatBytes(n) {
+        if(n == null || !Number.isFinite(n)) return '';
+        if(n < 1024) return n + ' B';
+        if(n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+        return (n / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+    const deliveryText = (order.userLat && order.userLng) ?
+        `Yes (Lat: ${order.userLat.toFixed(4)}, Lng: ${order.userLng.toFixed(4)})` : 'No';
+    orderHTML += `<p><b>Delivery:</b> ${deliveryText}</p>`;
+    document.getElementById("orderBox").innerHTML = orderHTML;
+
+    // ===== SHOW AMOUNT ===== (must match id on the "Total Payable" element above)
+    (function showTotalPayable() {
+        const raw = order.totalCost;
+        const n = typeof raw === "number" ? raw : parseFloat(String(raw).replace(/[^\d.-]/g, ""));
+        const amount = Number.isFinite(n) ? n : 0;
+        document.getElementById("total").innerText = "Rs " + amount.toFixed(2);
+    })();
+
+    // ===== PAYMENT METHOD SELECTION =====
+    let selectedMethod = "";
+    function selectMethod(el, method){
+        selectedMethod = method;
+        document.querySelectorAll(".method").forEach(m => m.classList.remove("selected"));
+        el.classList.add("selected");
+        renderPaymentDetails(method);
+    }
+
+    // ===== RENDER PAYMENT DETAILS =====
+    function renderPaymentDetails(method){
+        const detailsDiv = document.getElementById("paymentDetails");
+        let html = "";
+        if(method === "card"){
+            html = `
+                <div class="mt-3">
+                    <label class="form-label small">Card number</label>
+                    <input type="text" class="form-control mb-2" placeholder="Card Number" id="cardNumber" inputmode="numeric" autocomplete="cc-number">
+                    <div class="d-flex mb-2 gap-2">
+                        <div class="flex-grow-1">
+                            <label class="form-label small">Expiry</label>
+                            <input type="text" class="form-control" placeholder="MM/YY" id="cardExpiry" autocomplete="cc-exp">
+                        </div>
+                        <div style="max-width:120px">
+                            <label class="form-label small">CVV</label>
+                            <input type="password" class="form-control" placeholder="CVV" id="cardCVV" autocomplete="cc-csc">
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if(method === "mobile"){
+            const qrData = encodeURIComponent("Payment:" + (order.serviceId || "") + "|Amount:" + (order.totalCost ?? ""));
+            html = `
+                <div class="mt-3 text-center">
+                    <p class="mb-2">Scan this QR with your mobile payment app, then tap <b>Pay Securely</b>.</p>
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qrData}" alt="QR Code" width="180" height="180">
+                </div>
+            `;
+        } else if(method === "bank"){
+            html = `
+                <div class="mt-3">
+                    <p><b>Bank:</b> ABC Bank</p>
+                    <p><b>Account Name:</b> Plantation Services</p>
+                    <p><b>Account Number:</b> 1234567890</p>
+                    <p><b>Branch:</b> Colombo</p>
+                    <p class="mt-3 mb-1"><b>Reference:</b> use <code>${order.serviceId || "your service ID"}</code> in the transfer note.</p>
+                    <label class="form-label mt-3"><b>Upload proof of transfer</b> <span class="text-danger">*</span></label>
+                    <input type="file" class="form-control" id="bankProofFile"
+                        accept="image/jpeg,image/png,image/gif,image/webp,.zip,application/zip,application/x-zip-compressed">
+                    <small class="text-muted d-block mt-1">Allowed: images (JPG, PNG, …) or a single ZIP file. Max 15 MB.</small>
+                </div>
+            `;
+        }
+        detailsDiv.innerHTML = html;
+    }
+
+    const PAY_API = "http://localhost:8080/api/v1/service-request";
+
+    async function finalizePaymentSuccess(){
+        order.status = "PAID";
+        order.paymentMethod = selectedMethod;
+        order.paidAt = new Date().toISOString();
+
+        try {
+            const res = await fetch(PAY_API + "/payment-sync", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    serviceId: order.serviceId,
+                    paymentMethod: selectedMethod,
+                    bankProofFileName: order.bankProofFileName || null,
+                    bankProofFileSize: order.bankProofFileSize || null,
+                    bankProofMimeType: order.bankProofFileType || null,
+                    bankProofBase64: selectedMethod === "bank" ? order.bankProofPreview : null
+                })
+            });
+            if(!res.ok){
+                const t = await res.text();
+                console.warn("payment-sync failed", t);
+                alert("Payment saved on this device, but the server could not store details. Admin may not see bank proof until you retry.");
+            }
+        } catch(err){
+            console.error(err);
+            alert("Could not reach the server. Payment is saved only on this device.");
+        }
+
+        let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+        const index = orders.findIndex(o => o.serviceId === order.serviceId);
+        if(index >= 0) orders[index] = order; else orders.push(order);
+        localStorage.setItem("orders", JSON.stringify(orders));
+        localStorage.setItem("currentOrder", JSON.stringify(order));
+
+        const label = selectedMethod === "card" ? "Card" : selectedMethod === "mobile" ? "Mobile" : "Bank transfer";
+        alert("🎉 Payment successful via " + label + "!");
+        window.location.href = "displayplantation.html";
+    }
+
+    // ===== PAYMENT FUNCTION =====
+    function pay(){
+        if(!selectedMethod){
+            alert("Please select a payment method first!");
+            return;
+        }
+
+        if(selectedMethod === "card"){
+            const cardNumber = document.getElementById("cardNumber")?.value.trim() || "";
+            const cardExpiry = document.getElementById("cardExpiry")?.value.trim() || "";
+            const cardCVV = document.getElementById("cardCVV")?.value.trim() || "";
+            if(!cardNumber || !cardExpiry || !cardCVV){
+                alert("Please fill all card details!");
+                return;
+            }
+            document.getElementById("msg").classList.remove("hidden");
+            setTimeout(() => {
+                finalizePaymentSuccess();
+            }, 1500);
+            return;
+        }
+
+        if(selectedMethod === "mobile"){
+            document.getElementById("msg").classList.remove("hidden");
+            setTimeout(() => {
+                finalizePaymentSuccess();
+            }, 1500);
+            return;
+        }
+
+        if(selectedMethod === "bank"){
+            const inp = document.getElementById("bankProofFile");
+            if(!inp || !inp.files || !inp.files.length){
+                alert("Please upload proof of bank transfer (image or ZIP file).");
+                return;
+            }
+            const file = inp.files[0];
+            const maxBytes = 15 * 1024 * 1024;
+            if(file.size > maxBytes){
+                alert("File is too large. Maximum size is 15 MB.");
+                return;
+            }
+
+            order.bankProofFileName = file.name;
+            order.bankProofFileSize = file.size;
+            order.bankProofFileType = file.type || "application/octet-stream";
+
+            const reader = new FileReader();
+            reader.onload = function(){
+                order.bankProofPreview = reader.result;
+                document.getElementById("msg").classList.remove("hidden");
+                setTimeout(() => finalizePaymentSuccess(), 1200);
+            };
+            reader.onerror = function(){
+                alert("Could not read the file. Try another file.");
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // ===== BACK BUTTON =====
+    function goBack(){
+        window.location.href = "displayplantation.html";
+    }
+</script>
+
+</body>
+</html>

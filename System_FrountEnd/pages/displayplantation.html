@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Service Request PRO - App Style</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- GOOGLE FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body{
+            margin:0;
+            font-family:'Poppins',sans-serif;
+            background:#0f172a;
+            color:#fff;
+        }
+
+        /* APP HEADER */
+        .app-header{
+            background:linear-gradient(90deg,#2563eb,#1e40af);
+            padding:20px;
+            text-align:center;
+            font-size:24px;
+            font-weight:700;
+            color:white;
+            box-shadow:0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        /* MAIN CONTAINER */
+        .container-app{
+            display:grid;
+            grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+            gap:20px;
+            padding:30px;
+        }
+
+        /* APP CARD */
+        .app-card{
+            background:rgba(255,255,255,0.05);
+            border-radius:20px;
+            backdrop-filter:blur(12px);
+            padding:25px;
+            border:1px solid rgba(255,255,255,0.1);
+            box-shadow:0 8px 30px rgba(0,0,0,0.4);
+            transition:.3s;
+        }
+
+        .app-card:hover{
+            transform:translateY(-6px);
+            box-shadow:0 16px 40px rgba(0,0,0,0.6);
+        }
+
+        .app-card h5{
+            font-weight:600;
+            font-size:18px;
+            color:#38bdf8;
+            margin-bottom:15px;
+        }
+
+        /* INPUTS */
+        .form-control{
+            border-radius:12px;
+            border:none;
+            background:rgba(255,255,255,0.12);
+            color:#fff;
+            padding:10px 15px;
+        }
+
+        .form-control::placeholder{
+            color:#ccc;
+        }
+
+        .form-control:focus{
+            box-shadow:0 0 12px rgba(56,189,248,0.6);
+        }
+
+        /* BUTTONS */
+        .btn{
+            border-radius:12px;
+            font-weight:600;
+            padding:10px 18px;
+        }
+
+        .btn-dark{
+            background:linear-gradient(90deg,#2563eb,#1d4ed8);
+            border:none;
+        }
+
+        .btn-primary{
+            background:linear-gradient(90deg,#0ea5e9,#0284c7);
+            border:none;
+        }
+
+        .btn-success{
+            background:linear-gradient(90deg,#22c55e,#16a34a);
+            border:none;
+        }
+
+        /* TOTAL BOX */
+        .total-box{
+            background:linear-gradient(90deg,#0ea5e9,#2563eb);
+            padding:22px;
+            border-radius:20px;
+            font-size:22px;
+            font-weight:700;
+            text-align:center;
+            box-shadow:0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* RADIOS */
+        label{
+            cursor:pointer;
+            margin-right:20px;
+        }
+
+        /* HIDDEN */
+        .hidden{display:none;}
+    </style>
+</head>
+
+<body>
+
+<!--<div class="app-header"><i class="bi bi-flower1"></i> Service Request App</div>-->
+<div class="app-header d-flex justify-content-between align-items-center px-3">
+    <div><i class="bi bi-flower1"></i> Service Request App</div>
+    <button class="btn btn-sm btn-dark" onclick="logoutUser()">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </button>
+</div>
+
+<div class="container-app">
+
+    <!-- SEARCH -->
+    <div class="app-card">
+        <h5><i class="bi bi-search"></i> Search Service</h5>
+        <input type="text" id="searchCode" class="form-control mb-3" placeholder="Enter Service ID">
+        <button class="btn btn-dark w-100 mb-2" onclick="searchService()"><i class="bi bi-search"></i> Search</button>
+        <div id="searchResult" class="mt-2"></div>
+    </div>
+
+    <!-- DELIVERY -->
+    <div class="app-card">
+        <h5><i class="bi bi-truck"></i> Delivery Option</h5>
+        <label><input type="radio" name="delivery" value="yes" onchange="toggleDelivery(true)"> Yes</label>
+        <label><input type="radio" name="delivery" value="no" onchange="toggleDelivery(false)" checked> No</label>
+
+        <div id="locationBox" class="hidden mt-3">
+            <input id="customerLocation" class="form-control mb-2" placeholder="Enter address">
+            <button class="btn btn-primary w-100" onclick="getMyLocation()"><i class="bi bi-geo-alt-fill"></i> Use My Location</button>
+            <div id="distanceBox" class="mt-2 text-info fw-bold"></div>
+        </div>
+    </div>
+
+    <!-- PLANTATION -->
+    <div class="app-card">
+        <h5><i class="bi bi-tree"></i> Plant Price</h5>
+        <select id="plantSize" class="form-control" onchange="calcTotal()"><option>Loading...</option></select>
+    </div>
+
+    <!-- LAND SIZE -->
+    <div class="app-card">
+        <h5><i class="bi bi-globe"></i> Land Size</h5>
+        <input type="number" id="landSize" class="form-control" oninput="calcTotal()" placeholder="Enter land size">
+    </div>
+
+    <!-- SERVICE TYPE -->
+    <div class="app-card">
+        <h5><i class="bi bi-gear"></i> Service Type</h5>
+        <label><input type="radio" name="serviceType" value="normal" checked> Normal</label>
+        <label><input type="radio" name="serviceType" value="advance"> Advance</label>
+    </div>
+
+    <!-- NOTE -->
+    <div class="app-card">
+        <h5><i class="bi bi-chat-left-text"></i> Note</h5>
+        <textarea id="note" class="form-control" placeholder="Special request"></textarea>
+    </div>
+
+    <!-- TOTAL -->
+    <div class="total-box"><i class="bi bi-cash-stack"></i> Total: Rs <span id="total">0</span></div>
+
+    <!-- SUBMIT -->
+    <div class="app-card">
+        <button class="btn btn-success w-100" onclick="submitRequest()"><i class="bi bi-check-circle"></i> Submit Request</button>
+        <p id="loginMsg" class="text-danger mt-2 hidden">⚠ Please login first!</p>
+    </div>
+
+</div>
+
+<script>
+    /* 🔹 Your existing JS logic stays the same */
+    function isLoggedIn(){return !!localStorage.getItem("token");}
+    const shopLocation={lat:7.2906,lng:80.6337};let userLocation=null,deliveryCost=0;
+
+    async function loadPlantations(){
+        try{
+            const res=await fetch("http://localhost:8080/api/v1/plantation_prices");
+            const result=await res.json();
+            const data=Array.isArray(result)?result:result.data;
+            const select=document.getElementById("plantSize");
+            select.innerHTML='<option value="">-- Select Plantation --</option>';
+            data.forEach(p=>{
+                let o=document.createElement("option");
+                o.value=p.id;o.dataset.price=p.priceForOnePlantPacket;o.dataset.count=p.countPacketForOnePurchuse;
+                o.textContent=`Size=${p.plantationSize} | Packets=${p.countPacketForOnePurchuse} | Rs ${p.priceForOnePlantPacket}`;
+                select.appendChild(o);
+            });
+        }catch(e){console.error(e);}
+    }
+    window.onload=loadPlantations;
+
+    function toggleDelivery(v){
+        document.getElementById("locationBox").classList.toggle("hidden",!v);
+        if(!v){deliveryCost=0;userLocation=null;document.getElementById("distanceBox").innerHTML=""}
+        calcTotal();
+    }
+
+    function getMyLocation(){
+        navigator.geolocation.getCurrentPosition(p=>{
+            let lat=p.coords.latitude,lng=p.coords.longitude;
+            userLocation={lat,lng};
+            let d=calculateDistance(shopLocation.lat,shopLocation.lng,lat,lng);
+            deliveryCost=Math.round(d*50);
+            document.getElementById("distanceBox").innerHTML=`Distance ${d.toFixed(2)}km | Rs ${deliveryCost}`;
+            calcTotal();
+        });
+    }
+
+    function calculateDistance(a,b,c,d){
+        let R=6371,dLat=(c-a)*Math.PI/180,dLon=(d-b)*Math.PI/180;
+        let x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2;
+        return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+    }
+
+    function calcTotal(){
+        let s=document.getElementById("plantSize"),o=s.options[s.selectedIndex];
+        if(!o||!o.dataset.price)return document.getElementById("total").innerText=0;
+        let total=o.dataset.price*o.dataset.count*(document.getElementById("landSize").value||0);
+        if(document.querySelector('input[name="delivery"]:checked')?.value==="yes")total+=deliveryCost;
+        document.getElementById("total").innerText=total;
+    }
+    async function submitRequest() {
+        // 1️⃣ Check if user is logged in
+        if (!isLoggedIn()) {
+            const loginMsg = document.getElementById("loginMsg");
+            loginMsg.innerText = "⚠ Please login first!";
+            loginMsg.classList.remove("hidden");
+            setTimeout(() => window.location.href = "login.html", 1500);
+            return;
+        }
+
+        // 2️⃣ Get selected plantation
+        const plantationSelect = document.getElementById("plantSize");
+        const plantationId = plantationSelect.value;
+        if (!plantationId) {
+            alert("Please select a plantation!");
+            return;
+        }
+
+        // 3️⃣ Get user ID from localStorage
+        const userId = localStorage.getItem("userId");
+        if (!userId) {
+            alert("Login expired! Please login again.");
+            window.location.href = "login.html";
+            return;
+        }
+
+        // 4️⃣ Validate land size
+        const landSize = parseInt(document.getElementById("landSize").value || 0);
+        if (landSize <= 0) {
+            alert("Enter a valid land size!");
+            return;
+        }
+
+        // 5️⃣ Get selected service type
+        const serviceType = document.querySelector('input[name="serviceType"]:checked')?.value || "normal";
+
+        // 6️⃣ Calculate total cost
+        const totalCost = parseFloat(document.getElementById("total").innerText || 0);
+
+        // 7️⃣ Prepare payload
+        const payload = {
+            serviceId: "SRV-" + Date.now(),          // Unique service ID
+            userId: Number(userId),
+            plantationId: Number(plantationId),
+            landSize,
+            serviceType,
+            totalCost,
+            note: document.getElementById("note").value.trim(),
+            userLat: userLocation?.lat || 0,
+            userLng: userLocation?.lng || 0,
+            shopLat: shopLocation.lat,
+            shopLng: shopLocation.lng,
+            status: "PENDING",
+            time: new Date().toISOString()
+        };
+
+        // 8️⃣ Send request to backend
+        try {
+            const response = await fetch("http://localhost:8080/api/v1/service-request", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                // Save current order locally (optional)
+                localStorage.setItem("currentOrder", JSON.stringify(payload));
+
+                // Show success alert
+                alert("Service request submitted successfully!");
+
+                // Redirect to payment page
+                window.location.href = "paymentPage.html";
+            } else {
+                const errorData = await response.json();
+                alert("Failed to submit request: " + (errorData.message || "Server error"));
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Could not reach server. Please try again later.");
+        }
+    }
+    async function searchService() {
+        const code = document.getElementById("searchCode").value.trim();
+        const resultBox = document.getElementById("searchResult");
+
+        // 1️⃣ Validate input
+        if (!code) {
+            resultBox.innerHTML = `
+            <div class="alert alert-warning d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                Enter your Service ID (e.g., SRV-1730…)
+            </div>`;
+            return;
+        }
+
+        // 2️⃣ Show loading state
+        resultBox.innerHTML = `
+        <div class="alert alert-info d-flex align-items-center" role="alert">
+            <i class="bi bi-arrow-repeat spin me-2"></i> Searching...
+        </div>`;
+
+        try {
+            // 3️⃣ Call backend API
+            const res = await fetch(`http://localhost:8080/api/v1/service-request/by-service-id?serviceId=${encodeURIComponent(code)}`);
+            const body = await res.json();
+
+            if (!res.ok || !body.data) {
+                resultBox.innerHTML = `
+                <div class="alert alert-danger d-flex align-items-center" role="alert">
+                    <i class="bi bi-x-circle-fill me-2"></i>
+                    No request found for Service ID: <b>${code}</b>
+                </div>`;
+                return;
+            }
+
+            // 4️⃣ Show result
+            const d = body.data;
+            const total = Number(d.totalCost);
+            resultBox.innerHTML = `
+            <div class="card p-3 bg-dark bg-opacity-25 text-white">
+                <h6><i class="bi bi-receipt"></i> Service Details</h6>
+                <p><b>Service ID:</b> ${d.serviceId}</p>
+                <p><b>Status:</b> ${d.status}</p>
+                <p><b>Total:</b> Rs ${Number.isFinite(total) ? total.toFixed(2) : "—"}</p>
+                <p><b>Land Size:</b> ${d.landSize}</p>
+                <p><b>Service Type:</b> ${d.serviceType || "—"}</p>
+                <p><b>Requested:</b> ${d.time || "—"}</p>
+            </div>`;
+        } catch (err) {
+            console.error(err);
+            resultBox.innerHTML = `
+            <div class="alert alert-danger d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                Could not reach server. Please try again later.
+            </div>`;
+        }
+    }
+    function logoutUser() {
+        // Clear localStorage tokens
+        localStorage.removeItem("token");
+        localStorage.removeItem("userId");
+        localStorage.removeItem("currentOrder"); // optional, if you store the order
+
+        // Redirect to login page
+        window.location.href = "../index.html";
+    }
+</script>
+
+
+</body>
+</html>

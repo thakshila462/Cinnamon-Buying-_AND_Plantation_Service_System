@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service requests — Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f4f7f9; font-family: 'Segoe UI', sans-serif; }
+        .req-card { border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+        .proof-box { max-height: 320px; overflow: auto; background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 8px; }
+        .proof-box img { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body class="container py-4">
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="mb-0">🛠 Service requests</h2>
+        <p class="text-muted small mb-0">Review payments, bank transfer proofs (image / ZIP), and mark services complete.</p>
+    </div>
+    <div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="location.href='admindashboard.html'">← Dashboard</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="loadList()">Refresh</button>
+    </div>
+</div>
+
+<p id="adminWarn" class="alert alert-warning d-none small">Sign in as admin to see this page. API calls may still work if the backend allows them.</p>
+
+<div id="list" class="row g-3"></div>
+<p id="empty" class="text-muted d-none">No service requests in the database yet.</p>
+
+<!-- Modal: proof + detail -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Request detail</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API = "http://localhost:8080/api/v1/service-request";
+
+    function authHeaders() {
+        const t = localStorage.getItem("token");
+        const h = { "Content-Type": "application/json" };
+        if (t) h["Authorization"] = "Bearer " + t;
+        return h;
+    }
+
+    function checkRole() {
+        const role = localStorage.getItem("role");
+        const el = document.getElementById("adminWarn");
+        if (role && role !== "ADMIN") {
+            el.classList.remove("d-none");
+        } else if (!role) {
+            el.classList.remove("d-none");
+            el.textContent = "No role in storage — log in as admin. If lists load, your session is fine.";
+        }
+    }
+
+    function formatMoney(n) {
+        const x = Number(n);
+        return Number.isFinite(x) ? x.toFixed(2) : "—";
+    }
+
+    function badgeClass(status) {
+        if (!status) return "bg-secondary";
+        const s = String(status).toUpperCase();
+        if (s === "COMPLETED") return "bg-success";
+        if (s === "PAID") return "bg-info text-dark";
+        return "bg-warning text-dark";
+    }
+
+    function downloadZipFromBase64(rawBase64, mime, filename) {
+        if (!rawBase64) return;
+        const bin = atob(rawBase64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const type = mime && mime.indexOf("zip") >= 0 ? "application/zip" : "application/octet-stream";
+        const blob = new Blob([arr], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename || "proof.zip";
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    async function loadList() {
+        checkRole();
+        const host = document.getElementById("list");
+        host.innerHTML = '<p class="text-muted">Loading…</p>';
+        try {
+            const res = await fetch(API + "/admin/list", { headers: authHeaders() });
+            const body = await res.json();
+            if (!res.ok) {
+                host.innerHTML = `<div class="alert alert-danger">Could not load list (${res.status})</div>`;
+                return;
+            }
+            const rows = body.data || [];
+            if (!rows.length) {
+                host.innerHTML = "";
+                document.getElementById("empty").classList.remove("d-none");
+                return;
+            }
+            document.getElementById("empty").classList.add("d-none");
+            host.innerHTML = rows.map(r => cardHtml(r)).join("");
+        } catch (e) {
+            console.error(e);
+            host.innerHTML = `<div class="alert alert-danger">Network error — is the backend running?</div>`;
+        }
+    }
+
+    function cardHtml(r) {
+        const canComplete = String(r.status || "").toUpperCase() !== "COMPLETED";
+        const proofHint = r.hasBankProof
+            ? '<span class="badge bg-success">Proof on file</span>'
+            : '<span class="text-muted small">No bank file</span>';
+        return `
+<div class="col-12">
+    <div class="card req-card p-3">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h5 class="mb-1">${escapeHtml(r.serviceId || "")}</h5>
+                <p class="mb-1 small"><b>Total:</b> Rs ${formatMoney(r.totalCost)} &nbsp;|&nbsp;
+                    <span class="badge ${badgeClass(r.status)}">${escapeHtml(r.status || "")}</span>
+                </p>
+                <p class="mb-0 small text-muted">
+                    Land: ${r.landSize} · Type: ${escapeHtml(r.serviceType || "—")} · Payment: ${escapeHtml(r.paymentMethod || "—")}
+                    &nbsp;|&nbsp; ${proofHint}
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                <button type="button" class="btn btn-outline-primary btn-sm me-1" onclick="openDetail(${r.id})">View / proof</button>
+                ${canComplete
+                    ? `<button type="button" class="btn btn-success btn-sm" onclick="markComplete(${r.id})">Mark complete</button>`
+                    : `<span class="small text-success">Completed</span>`}
+            </div>
+        </div>
+    </div>
+</div>`;
+    }
+
+    function escapeHtml(s) {
+        if (s == null) return "";
+        const d = document.createElement("div");
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    async function openDetail(id) {
+        const box = document.getElementById("detailBody");
+        box.innerHTML = "<p>Loading…</p>";
+        const modal = new bootstrap.Modal(document.getElementById("detailModal"));
+        modal.show();
+        try {
+            const res = await fetch(API + "/admin/" + id, { headers: authHeaders() });
+            const body = await res.json();
+            if (!res.ok) {
+                box.innerHTML = `<p class="text-danger">Could not load detail</p>`;
+                return;
+            }
+            const d = body.data;
+
+            const mime = (d.bankProofMimeType || "").toLowerCase();
+            const name = d.bankProofFileName || "proof";
+            const raw = d.bankProofBase64;
+
+            box.innerHTML = `
+                <p><b>Service ID:</b> ${escapeHtml(d.serviceId)} &nbsp; <span class="badge ${badgeClass(d.status)}">${escapeHtml(d.status)}</span></p>
+                <p><b>User id:</b> ${d.userId != null ? d.userId : "—"}</p>
+                <p><b>Total:</b> Rs ${formatMoney(d.totalCost)}</p>
+                <p><b>Land / type:</b> ${d.landSize} · ${escapeHtml(d.serviceType || "—")}</p>
+                <p><b>Note:</b> ${escapeHtml(d.note || "—")}</p>
+                <p><b>Time:</b> ${escapeHtml(d.time || "—")}</p>
+                <p><b>Location:</b> ${d.userLat != null && d.userLng != null
+                    ? `<a target="_blank" href="https://www.google.com/maps?q=${d.userLat},${d.userLng}">Open map</a>`
+                    : "—"}</p>
+                <hr>
+                <h6>Bank transfer proof</h6>
+                <div id="proofMount"></div>
+            `;
+
+            const mount = document.getElementById("proofMount");
+            if (!raw) {
+                mount.innerHTML = "<p class='text-muted'>No bank proof stored.</p>";
+                return;
+            }
+            if (mime.indexOf("image/") === 0) {
+                const wrap = document.createElement("div");
+                wrap.className = "proof-box";
+                const img = document.createElement("img");
+                img.alt = "Bank proof";
+                img.src = "data:" + mime + ";base64," + raw;
+                wrap.appendChild(img);
+                mount.appendChild(wrap);
+            } else if (mime.indexOf("zip") >= 0 || name.toLowerCase().endsWith(".zip")) {
+                mount.innerHTML = `<p><b>ZIP file:</b> ${escapeHtml(name)} (${d.bankProofFileSize || "?"} bytes)</p>`;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn btn-sm btn-primary";
+                btn.textContent = "Download ZIP";
+                btn.onclick = () => downloadZipFromBase64(raw, mime, name);
+                mount.appendChild(btn);
+            } else {
+                mount.innerHTML = `<p><b>File:</b> ${escapeHtml(name)}</p>`;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn btn-sm btn-outline-primary";
+                btn.textContent = "Download file";
+                btn.onclick = () => downloadZipFromBase64(raw, mime || "application/octet-stream", name);
+                mount.appendChild(btn);
+            }
+        } catch (e) {
+            console.error(e);
+            box.innerHTML = "<p class='text-danger'>Failed to load</p>";
+        }
+    }
+
+    async function markComplete(id) {
+        if (!confirm("Mark this service request as COMPLETED?")) return;
+        try {
+            const res = await fetch(API + "/admin/" + id + "/complete", {
+                method: "PATCH",
+                headers: authHeaders()
+            });
+            const body = await res.json();
+            if (!res.ok) {
+                alert("Update failed: " + (body.message || res.status));
+                return;
+            }
+            await loadList();
+            alert("Service marked as completed.");
+        } catch (e) {
+            console.error(e);
+            alert("Network error");
+        }
+    }
+
+    window.downloadZipFromBase64 = downloadZipFromBase64;
+    window.openDetail = openDetail;
+    window.markComplete = markComplete;
+    window.loadList = loadList;
+
+    loadList();
+</script>
+</body>
+</html>

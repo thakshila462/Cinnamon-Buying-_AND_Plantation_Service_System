@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cinnamon Buying App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- BOOTSTRAP & ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body{
+            margin:0;
+            font-family:'Poppins',sans-serif;
+            background:#0f172a;
+            color:#fff;
+        }
+
+        .app-header{
+            background:linear-gradient(90deg,#2563eb,#1e40af);
+            padding:20px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            font-size:24px;
+            font-weight:700;
+            color:white;
+            box-shadow:0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .container-app{
+            display:grid;
+            grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+            gap:20px;
+            padding:30px;
+        }
+
+        .app-card{
+            background:rgba(255,255,255,0.05);
+            border-radius:20px;
+            backdrop-filter:blur(12px);
+            padding:25px;
+            border:1px solid rgba(255,255,255,0.1);
+            box-shadow:0 8px 30px rgba(0,0,0,0.4);
+            transition:.3s;
+        }
+
+        .app-card:hover{
+            transform:translateY(-6px);
+            box-shadow:0 16px 40px rgba(0,0,0,0.6);
+        }
+
+        .app-card h5{
+            font-weight:600;
+            font-size:18px;
+            color:#38bdf8;
+            margin-bottom:15px;
+        }
+
+        .form-control{
+            border-radius:12px;
+            border:none;
+            background:rgba(255,255,255,0.12);
+            color:#fff;
+            padding:10px 15px;
+        }
+
+        .form-control::placeholder{color:#ccc;}
+        .form-control:focus{box-shadow:0 0 12px rgba(56,189,248,0.6);}
+
+        .btn{
+            border-radius:12px;
+            font-weight:600;
+            padding:10px 18px;
+        }
+
+        .btn-dark{
+            background:linear-gradient(90deg,#2563eb,#1d4ed8);
+            border:none;
+        }
+
+        .btn-success{
+            background:linear-gradient(90deg,#22c55e,#16a34a);
+            border:none;
+        }
+
+        .total-box{
+            background:linear-gradient(90deg,#0ea5e9,#2563eb);
+            padding:22px;
+            border-radius:20px;
+            font-size:22px;
+            font-weight:700;
+            text-align:center;
+            box-shadow:0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        label{cursor:pointer;margin-right:20px;}
+        .hidden{display:none;}
+    </style>
+</head>
+<body>
+
+<div class="app-header">
+    <div><i class="bi bi-basket3"></i> Cinnamon Buying App</div>
+    <button class="btn btn-sm btn-dark" onclick="logoutUser()">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </button>
+</div>
+
+<div class="container-app">
+
+    <!-- Cinnamon Type -->
+    <div class="app-card">
+        <h5><i class="bi bi-tree"></i> Cinnamon Type</h5>
+        <select id="cinnamonType" class="form-control">
+            <option value="">-- Loading cinnamon types --</option>
+        </select>
+    </div>
+
+    <!-- Quantity -->
+    <div class="app-card">
+        <h5><i class="bi bi-box-seam"></i> Quantity (kg)</h5>
+        <input type="number" id="quantity" class="form-control" placeholder="Enter quantity" oninput="calcTotal()">
+    </div>
+
+    <!-- Price per kg -->
+    <div class="app-card">
+        <h5><i class="bi bi-cash-stack"></i> Price per kg</h5>
+        <input type="number" id="pricePerUnit" class="form-control" placeholder="Rs per kg" readonly>
+    </div>
+
+    <!-- Note -->
+    <div class="app-card">
+        <h5><i class="bi bi-chat-left-text"></i> Note</h5>
+        <textarea id="note" class="form-control" placeholder="Special requests"></textarea>
+    </div>
+
+    <!-- Total -->
+    <div class="total-box">
+        <i class="bi bi-calculator"></i> Total: Rs <span id="total">0.00</span>
+    </div>
+
+    <!-- Submit -->
+    <div class="app-card">
+        <button class="btn btn-success w-100" onclick="submitRequest()">
+            <i class="bi bi-check-circle"></i> Submit Request
+        </button>
+        <p id="loginMsg" class="text-danger mt-2 hidden">⚠ Please login first!</p>
+    </div>
+
+</div>
+
+<script>
+    function isLoggedIn(){ return !!localStorage.getItem("token"); }
+
+    // Load cinnamon types from backend
+    async function loadCinnamonTypes(){
+        try{
+            const res = await fetch("http://localhost:8080/api/v1/cinnamon-price");
+            const data = await res.json();
+            const select = document.getElementById("cinnamonType");
+            select.innerHTML = '<option value="">-- Select Cinnamon Type --</option>';
+            data.data.forEach(c => {
+                const opt = document.createElement("option");
+                opt.value = c.id;
+                opt.textContent = `${c.cinnamonType} | Rs ${c.pricePerKg} per kg`;
+                opt.dataset.price = c.pricePerKg;
+                select.appendChild(opt);
+            });
+        }catch(e){
+            console.error(e);
+            alert("Could not load cinnamon types.");
+        }
+    }
+
+    // Update price per unit when cinnamon type changes
+    document.getElementById("cinnamonType").addEventListener("change", function(){
+        const price = parseFloat(this.options[this.selectedIndex]?.dataset?.price || 0);
+        document.getElementById("pricePerUnit").value = price.toFixed(2);
+        calcTotal();
+    });
+
+    // Calculate total price
+    function calcTotal(){
+        const qty = parseFloat(document.getElementById("quantity").value || 0);
+        const price = parseFloat(document.getElementById("pricePerUnit").value || 0);
+        document.getElementById("total").innerText = (qty*price).toFixed(2);
+    }
+
+    // Submit request
+    async function submitRequest(){
+        if(!isLoggedIn()){
+            document.getElementById("loginMsg").classList.remove("hidden");
+            setTimeout(()=>window.location.href="login.html",1500);
+            return;
+        }
+
+        const cinnamonId = Number(document.getElementById("cinnamonType").value);
+        const quantity = parseFloat(document.getElementById("quantity").value);
+        const pricePerUnit = parseFloat(document.getElementById("pricePerUnit").value);
+        const note = document.getElementById("note").value.trim();
+        const userId = Number(localStorage.getItem("userId"));
+
+        if(!cinnamonId || quantity <= 0 || pricePerUnit <= 0){
+            alert("Please fill all fields correctly!");
+            return;
+        }
+
+        const payload = {
+            userId,
+            cinnamonId,
+            quantity,
+            pricePerUnit,
+            note
+        };
+
+        try{
+            const res = await fetch("http://localhost:8080/api/v1/cinnamon/request",{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify(payload)
+            });
+
+            if(res.ok){
+                alert("Cinnamon request submitted successfully!");
+                // Optionally redirect or reset form
+                window.location.reload();
+            } else {
+                const error = await res.json();
+                alert("Error: "+(error.message||"Server error"));
+            }
+        }catch(e){
+            console.error(e);
+            alert("Could not reach server. Try again later.");
+        }
+    }
+
+    // Logout user
+    function logoutUser(){
+        localStorage.removeItem("token");
+        localStorage.removeItem("userId");
+        window.location.href="login.html";
+    }
+
+    window.onload = loadCinnamonTypes;
+</script>
+
+</body>
+</html>
